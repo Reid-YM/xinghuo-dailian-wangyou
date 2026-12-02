@@ -1,0 +1,35 @@
+name: Starwei Windows Manager Build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Starwei-Windows-Manager/**'
+      - '.github/workflows/windows-build.yml'
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+      - name: Build application and installer
+        shell: pwsh
+        run: ./Starwei-Windows-Manager/scripts/build-windows.ps1
+      - name: Build portable ZIP
+        shell: pwsh
+        run: Compress-Archive -Path ./Starwei-Windows-Manager/publish/win-x64/* -DestinationPath ./Starwei-Windows-Manager/dist/Starwei-Windows-Manager-Portable-v1.0.0.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Starwei-Windows-Manager-Windows-x64
+          path: |
+            Starwei-Windows-Manager/dist/installer/*.exe
+            Starwei-Windows-Manager/publish/win-x64/Starwei.WindowsManager.exe
+            Starwei-Windows-Manager/dist/Starwei-Windows-Manager-Portable-v1.0.0.zip
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,1 @@
+namespace Starwei.WindowsManager; public partial class App : System.Windows.Application { }
